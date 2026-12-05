@@ -58,14 +58,14 @@ Se siguieron las cuatro fases estándar de un pentest de caja negra:
 
 ## 4. Comandos y resultados
 
-### 4.1 Reconocimiento de red
+### Reconocimiento de red
 
 ```bash
 sudo nmap -sn 10.0.2.0/24
 ```
 Identificó los hosts activos en la red NAT, incluyendo la víctima (`10.0.2.4`) y el SIEM (`10.0.2.7`).
 
-### 4.2 Escaneo completo de puertos (SYN scan)
+### Escaneo completo de puertos (SYN scan)
 
 ```bash
 sudo nmap -sS -p- -T4 10.0.2.4
@@ -82,7 +82,7 @@ PORT    STATE SERVICE
 
 `-sS` envía solo el primer paquete del handshake TCP (SYN) sin completar la conexión — técnica de escaneo más silenciosa que un connect scan completo. `-p-` escanea los 65535 puertos, no solo los 1000 más comunes.
 
-### 4.3 Detección de versiones y scripts NSE
+### Detección de versiones y scripts NSE
 
 ```bash
 sudo nmap -sV -sC -p 21,22,80,139,445 10.0.2.4
@@ -105,7 +105,7 @@ Hallazgos relevantes del output:
 
 El script `ftp-anon` confirmó automáticamente el login anónimo y listó el contenido del directorio sin intervención manual. La nota sobre `Message signing enabled but not required` en SMB es una observación de configuración relevante (riesgo teórico de ataques de relay SMB), documentada aunque no explotada en este laboratorio.
 
-### 4.4 Enumeración de directorios web
+### Enumeración de directorios web
 
 ```bash
 gobuster dir -u http://10.0.2.4 -w /usr/share/wordlists/dirb/common.txt
@@ -118,7 +118,7 @@ index.html   (Status: 200) [Size: 10703]
 
 Gobuster descubrió el directorio `/backup`, no enlazado desde la página principal.
 
-### 4.5 Enumeración de Samba
+### Enumeración de Samba
 
 ```bash
 smbclient -L //10.0.2.4 -N
@@ -134,7 +134,7 @@ El flag `-N` fuerza una conexión sin credenciales; el recurso `compartido` se l
 
 ---
 
-## 5. Hallazgos y evidencia de explotación
+## Hallazgos y evidencia de explotación
 
 | # | Servicio | Vulnerabilidad | Evidencia |
 |---|---|---|---|
@@ -178,7 +178,7 @@ Se desplegó un stack Wazuh (manager + indexer + dashboard) en una VM separada, 
 
 Esto demuestra que las mismas acciones documentadas en la sección de hallazgos (conexión FTP anónima, acceso SSH, escaneo de puertos) quedaron registradas y clasificadas automáticamente por el SIEM según técnicas reconocidas de ataque, sin necesidad de reglas personalizadas adicionales.
 
-### 6.2 Prueba de fuerza bruta SSH
+### Prueba de fuerza bruta SSH
 
 ```bash
 hydra -l root -P /tmp/pass_cortas.txt ssh://10.0.2.4 -t 4
@@ -186,7 +186,7 @@ hydra -l root -P /tmp/pass_cortas.txt ssh://10.0.2.4 -t 4
 
 Generó múltiples intentos fallidos consecutivos de autenticación, visibles en el dashboard bajo la categoría "Brute Force" del panel MITRE ATT&CK.
 
-*(Agregar aquí captura del detalle de eventos filtrados por "Brute Force" o por el agente "Pengu".)*
+<img width="1031" height="844" alt="WhatsApp Image 2026-12-02 at 20 55 51" src="https://github.com/user-attachments/assets/45f4ac3f-279e-4ac1-81af-c7856440b10e" />
 
 ---
 
